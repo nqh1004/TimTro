@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#f6f7f4">
+  <title>Trọ Gò Vấp — Tìm phòng phù hợp</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1d2c28;
+      --muted: #71807a;
+      --green: #245c48;
+      --green-dark: #194533;
+      --lime: #d7ed9f;
+      --paper: #f6f7f4;
+      --card: #fff;
+      --line: #e5e9e3;
+      --red: #bd4d3e;
+      --shadow: 0 12px 32px rgba(29, 44, 40, .07);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    button, input, select { font: inherit; }
+    button, select, input { min-height: 46px; }
+    button { cursor: pointer; }
+    .topbar {
+      min-height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: max(10px, env(safe-area-inset-top)) max(22px, calc((100vw - 1180px) / 2));
+      border-bottom: 1px solid rgba(29, 44, 40, .08);
+      background: rgba(255,255,255,.82);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: -.03em; }
+    .brand-mark {
+      width: 34px; height: 34px; display: grid; place-items: center;
+      border-radius: 11px; color: var(--green-dark); background: var(--lime);
+      font-size: 19px;
+    }
+    .topnote { color: var(--muted); font-size: 13px; }
+    .hero {
+      color: white;
+      background: radial-gradient(ellipse at 85% 0%, rgba(215,237,159,.22), transparent 34%), var(--green);
+      padding: 58px 22px 54px;
+    }
+    .hero-inner { max-width: 1180px; margin: auto; }
+    .eyebrow {
+      color: var(--lime); font-size: 12px; font-weight: 800;
+      letter-spacing: .13em; text-transform: uppercase;
+    }
+    h1 { max-width: 650px; margin: 9px 0 10px; font-size: clamp(32px, 5vw, 52px); line-height: 1.06; letter-spacing: -.045em; }
+    .hero p { margin: 0; color: rgba(255,255,255,.76); font-size: 16px; }
+    .layout {
+      max-width: 1180px; margin: 30px auto 64px; padding: 0 22px;
+      display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 25px; align-items: start;
+    }
+    .filters {
+      position: sticky; top: 18px; padding: 20px; border: 1px solid var(--line);
+      border-radius: 18px; background: var(--card); box-shadow: var(--shadow);
+    }
+    .filter-heading { margin: 0 0 17px; font-size: 17px; letter-spacing: -.02em; }
+    .field { display: grid; gap: 6px; margin: 0 0 15px; }
+    .field label { color: #53615b; font-size: 12px; font-weight: 750; }
+    .field input, .field select, .searchbox input {
+      width: 100%; padding: 0 12px; color: var(--ink); background: #fff;
+      border: 1px solid #dfe5df; border-radius: 10px; outline: none;
+    }
+    .field input:focus, .field select:focus, .searchbox input:focus { border-color: #5e9279; box-shadow: 0 0 0 3px rgba(36,92,72,.12); }
+    .price-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .actions { display: grid; grid-template-columns: 1fr auto; gap: 9px; margin-top: 21px; }
+    .primary, .secondary {
+      border-radius: 10px; padding: 0 15px; font-weight: 750;
+    }
+    .primary { border: 1px solid var(--green); color: white; background: var(--green); }
+    .primary:hover { background: var(--green-dark); }
+    .secondary { border: 1px solid var(--line); color: var(--ink); background: white; }
+    .results { min-width: 0; }
+    .searchbox {
+      display: flex; align-items: center; gap: 10px; padding: 7px 8px 7px 14px;
+      border: 1px solid var(--line); border-radius: 14px; background: white; box-shadow: var(--shadow);
+    }
+    .searchbox input { min-height: 43px; padding: 0; border: 0; box-shadow: none; }
+    .searchbox input:focus { box-shadow: none; }
+    .search-icon { color: var(--muted); font-size: 19px; }
+    .searchbox button { flex: 0 0 auto; min-height: 42px; }
+    .result-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 24px 2px 14px; }
+    .result-count { margin: 0; color: var(--muted); font-size: 14px; }
+    .result-count strong { color: var(--ink); }
+    .sort { min-height: 40px; padding: 0 11px; border: 1px solid var(--line); border-radius: 9px; color: var(--ink); background: white; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .room {
+      display: flex; min-height: 220px; flex-direction: column; padding: 19px;
+      border: 1px solid var(--line); border-radius: 16px; background: var(--card);
+      box-shadow: 0 5px 16px rgba(29,44,40,.035); transition: transform .18s, box-shadow .18s;
+    }
+    .room:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+    .room-top { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+    .tag { padding: 4px 9px; border-radius: 99px; color: var(--green-dark); background: #edf5e6; font-size: 11px; font-weight: 750; }
+    .date { color: var(--muted); font-size: 11px; white-space: nowrap; }
+    .price { margin: 15px 0 4px; color: var(--red); font-size: 23px; font-weight: 850; letter-spacing: -.035em; }
+    .price small { color: var(--muted); font-size: 12px; font-weight: 500; letter-spacing: 0; }
+    .room h2 { margin: 0; font-size: 15px; line-height: 1.45; }
+    .address { margin: 10px 0 0; color: var(--muted); font-size: 13px; }
+    .room-bottom { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: auto; padding-top: 17px; }
+    .size { color: #53615b; font-size: 12px; font-weight: 650; }
+    .view-link { color: var(--green); font-size: 13px; font-weight: 800; text-decoration: none; }
+    .view-link:hover { text-decoration: underline; }
+    .message {
+      padding: 28px 20px; border: 1px dashed #cbd6cc; border-radius: 15px;
+      color: var(--muted); background: rgba(255,255,255,.65); text-align: center;
+    }
+    .message.error { color: #8d342b; border-color: #e4b7b0; background: #fff8f6; }
+    .footnote { margin: 20px 2px 0; color: var(--muted); font-size: 12px; }
+    @media (max-width: 800px) {
+      .layout { grid-template-columns: 1fr; gap: 18px; margin-top: 21px; }
+      .filters { position: static; }
+      .filter-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
+      .filter-heading { margin-bottom: 13px; }
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
+      .topbar { padding-right: 17px; padding-left: 17px; }
+      .topnote { font-size: 11px; }
+      .hero { padding: 38px 18px 37px; }
+      .hero p { max-width: 330px; font-size: 14px; }
+      .layout { margin-top: 16px; padding: 0 13px; }
+      .filters { padding: 16px; border-radius: 14px; }
+      .filter-fields { grid-template-columns: 1fr 1fr; gap: 0 10px; }
+      .grid { grid-template-columns: 1fr; gap: 10px; }
+      .room { min-height: 190px; padding: 16px; }
+      .result-bar { margin-top: 18px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="topbar" aria-label="Điều hướng chính">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">⌂</span><span>Trọ Gò Vấp</span></div>
+    <span class="topnote">Tìm phòng dễ dàng hơn</span>
+  </nav>
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="eyebrow">Ở đúng nơi, vừa túi tiền</div>
+      <h1>Tìm phòng trọ<br>ưng ý tại Gò Vấp.</h1>
+      <p>Lọc tin theo khu vực, ngân sách và diện tích — tất cả trong một chỗ.</p>
+    </div>
+  </header>
+  <main class="layout">
+    <form class="filters" id="filters">
+      <h2 class="filter-heading">Bộ lọc tìm kiếm</h2>
+      <div class="filter-fields">
+        <div class="field">
+          <label for="ward">Phường / khu vực</label>
+          <input id="ward" name="ward" type="search" placeholder="Ví dụ: An Nhơn">
+        </div>
+        <div class="field">
+          <label>Khoảng giá (đ/tháng)</label>
+          <div class="price-fields">
+            <input id="min-price" aria-label="Giá từ" type="number" min="0" step="100000" placeholder="Từ">
+            <input id="max-price" aria-label="Giá đến" type="number" min="0" step="100000" placeholder="Đến">
+          </div>
+        </div>
+        <div class="field">
+          <label for="min-size">Diện tích tối thiểu (m²)</label>
+          <input id="min-size" type="number" min="0" step="1" placeholder="Không giới hạn">
+        </div>
+      </div>
+      <div class="actions">
+        <button class="primary" type="submit">Áp dụng bộ lọc</button>
+        <button class="secondary" id="clear" type="button" aria-label="Xóa bộ lọc">Xóa</button>
+      </div>
+    </form>
+
+    <section class="results" aria-label="Kết quả phòng trọ">
+      <form class="searchbox" id="search">
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <input id="keyword" type="search" placeholder="Tìm theo tên phòng, đường hoặc địa chỉ…" aria-label="Từ khóa tìm kiếm">
+        <button class="primary" type="submit">Tìm phòng</button>
+      </form>
+      <div class="result-bar">
+        <p class="result-count" id="status" role="status" aria-live="polite">Đang tải danh sách phòng…</p>
+        <select class="sort" id="sort" aria-label="Sắp xếp kết quả">
+          <option value="newest">Tin mới nhất</option>
+          <option value="price_asc">Giá thấp trước</option>
+          <option value="price_desc">Giá cao trước</option>
+        </select>
+      </div>
+      <div class="grid" id="list"></div>
+      <p class="footnote">Tin đăng được tổng hợp từ Nhà Tốt. Vui lòng xác nhận thông tin và giá trực tiếp với người đăng.</p>
+    </section>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const list = $("list");
+    const status = $("status");
+    let requestNumber = 0;
+    let staticDatasetPromise;
+
+    function addText(parent, tag, text, className) {
+      const node = document.createElement(tag);
+      node.textContent = text;
+      if (className) node.className = className;
+      parent.append(node);
+      return node;
+    }
+
+    function renderRoom(room) {
+      const card = document.createElement("article");
+      card.className = "room";
+      const top = document.createElement("div");
+      top.className = "room-top";
+      addText(top, "span", "Gò Vấp", "tag");
+      addText(top, "time", room.date || "Ngày đăng chưa rõ", "date");
+      card.append(top);
+
+      const price = addText(
+        card,
+        "p",
+        room.price ? Number(room.price).toLocaleString("vi-VN") + " đ" : "Thỏa thuận"
+      );
+      price.className = "price";
+      if (room.price) addText(price, "small", " / tháng");
+      addText(card, "h2", room.title || "Phòng trọ cho thuê");
+      addText(card, "p", room.address || "Địa chỉ xem trong tin", "address");
+
+      const bottom = document.createElement("div");
+      bottom.className = "room-bottom";
+      addText(bottom, "span", room.size ? room.size + " m²" : "Chưa có diện tích", "size");
+      if (room.link) {
+        try {
+          const linkUrl = new URL(room.link);
+          if (linkUrl.protocol === "https:" && linkUrl.hostname.endsWith("nhatot.com")) {
+            const link = addText(bottom, "a", "Xem tin →", "view-link");
+            link.href = linkUrl.href;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+          }
+        } catch (error) {
+          console.warn("Bỏ qua liên kết tin đăng không hợp lệ.", error);
+        }
+      }
+      card.append(bottom);
+      return card;
+    }
+
+    function fold(value) {
+      return String(value || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[đĐ]/g, "d")
+        .toLowerCase();
+    }
+
+    function numeric(value) {
+      if (value === null || value === undefined || value === "") return null;
+      const number = Number(value);
+      return Number.isFinite(number) ? number : null;
+    }
+
+    function filterStaticRooms(data, filters) {
+      const keyword = fold(filters.q);
+      const ward = fold(filters.ward);
+      const minPrice = filters.min_price === "" ? null : Number(filters.min_price);
+      const maxPrice = filters.max_price === "" ? null : Number(filters.max_price);
+      const minSize = filters.min_size === "" ? null : Number(filters.min_size);
+      let rooms = data.rooms.filter((room) => {
+        const price = numeric(room.price);
+        const size = numeric(room.size);
+        const searchable = fold((room.title || "") + " " + (room.address || ""));
+        return (!keyword || searchable.includes(keyword))
+          && (!ward || fold(room.address).includes(ward))
+          && (minPrice === null || (price === null ? 0 : price) >= minPrice)
+          && (maxPrice === null || (price !== null && price <= maxPrice))
+          && (minSize === null || (size !== null && size >= minSize));
+      });
+
+      if (filters.sort === "price_asc") {
+        rooms.sort((a, b) => {
+          const aPrice = numeric(a.price);
+          const bPrice = numeric(b.price);
+          if (aPrice === null) return bPrice === null ? 0 : 1;
+          if (bPrice === null) return -1;
+          return aPrice - bPrice;
+        });
+      } else if (filters.sort === "price_desc") {
+        rooms.sort((a, b) => {
+          const aPrice = numeric(a.price);
+          const bPrice = numeric(b.price);
+          if (aPrice === null) return bPrice === null ? 0 : 1;
+          if (bPrice === null) return -1;
+          return bPrice - aPrice;
+        });
+      } else {
+        rooms.sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+      }
+      return { updated: data.updated || "", count: rooms.length, rooms };
+    }
+
+    async function fetchRooms(params, filters) {
+      const apiUrl = new URL("api/rooms", document.baseURI);
+      apiUrl.search = params.toString();
+      const response = await fetch(apiUrl, { headers: { "Accept": "application/json" } });
+
+      if (response.status === 404) {
+        if (!staticDatasetPromise) {
+          staticDatasetPromise = fetch(new URL("data.json", document.baseURI))
+            .then(async (staticResponse) => {
+              if (!staticResponse.ok) {
+                throw new Error("Chưa có data.json. Hãy chạy workflow crawl trên GitHub trước.");
+              }
+              const data = await staticResponse.json();
+              if (!Array.isArray(data.rooms)) throw new Error("Dữ liệu phòng trọ không hợp lệ.");
+              return data;
+            });
+        }
+        return filterStaticRooms(await staticDatasetPromise, filters);
+      }
+
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Không thể tải dữ liệu phòng.");
+      return data;
+    }
+
+    async function loadRooms(event) {
+      if (event) event.preventDefault();
+      const currentRequest = ++requestNumber;
+      status.textContent = "Đang tìm phòng phù hợp…";
+      status.classList.remove("error");
+      list.replaceChildren();
+
+      const params = new URLSearchParams();
+      const filters = {
+        q: $("keyword").value.trim(),
+        ward: $("ward").value.trim(),
+        min_price: $("min-price").value,
+        max_price: $("max-price").value,
+        min_size: $("min-size").value,
+        sort: $("sort").value
+      };
+      for (const [key, value] of Object.entries(filters)) {
+        if (value) params.set(key, value);
+      }
+
+      try {
+        const data = await fetchRooms(params, filters);
+        if (currentRequest !== requestNumber) return;
+        status.textContent = data.count + " phòng phù hợp";
+        if (data.updated) status.textContent += " · Cập nhật " + data.updated;
+        list.replaceChildren(...data.rooms.map(renderRoom));
+        if (!data.rooms.length) {
+          const message = document.createElement("div");
+          message.className = "message";
+          message.textContent = "Thử đổi từ khóa hoặc nới bộ lọc để xem thêm phòng.";
+          list.append(message);
+        }
+      } catch (error) {
+        if (currentRequest !== requestNumber) return;
+        status.textContent = error.message || "Không kết nối được máy chủ. Hãy thử tải lại.";
+        status.classList.add("error");
+        const message = document.createElement("div");
+        message.className = "message error";
+        message.textContent = "Kiểm tra máy chủ đang chạy và thử lại.";
+        list.append(message);
+      }
+    }
+
+    $("search").addEventListener("submit", loadRooms);
+    $("filters").addEventListener("submit", loadRooms);
+    $("sort").addEventListener("change", loadRooms);
+    $("clear").addEventListener("click", () => {
+      $("filters").reset();
+      $("keyword").value = "";
+      loadRooms();
+    });
+    loadRooms();
+  </script>
+</body>
+</html>
